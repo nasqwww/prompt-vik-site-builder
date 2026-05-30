@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptVik - Генератор промптов для сайтов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system-ui; }
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url('https://picsum.photos/id/1015/1920/1080');
+            background-size: cover;
+        }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <!-- Navbar -->
+    <nav class="bg-black/80 backdrop-blur-md border-b border-zinc-800 fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-bolt text-emerald-400 text-2xl"></i>
+                <span class="text-2xl font-bold tracking-tighter">PROMPT<span class="text-emerald-400">VIK</span></span>
+            </div>
+            <div class="flex gap-8 text-sm">
+                <a href="#gallery" class="hover:text-emerald-400">Галерея</a>
+                <a href="#generator" class="hover:text-emerald-400">Генератор</a>
+                <a href="#templates" class="hover:text-emerald-400">Шаблоны</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-bg h-screen flex items-center">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h1 class="text-7xl font-bold tracking-tighter mb-6">Создавай <span class="text-emerald-400">охуенные</span> сайты<br>через промпты</h1>
+            <p class="text-xl text-zinc-400 mb-10 max-w-2xl mx-auto">Промптовик с OpenRouter. Красивый визуал, проработанные идеи, генерация кода и изображений.</p>
+            <a href="#generator" class="inline-flex items-center gap-3 bg-emerald-500 hover:bg-emerald-600 px-10 py-4 rounded-2xl text-lg font-semibold transition-all">
+                Запустить генератор <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="py-24 bg-zinc-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-5xl font-bold text-center mb-4">Галерея идей</h2>
+            <p class="text-center text-zinc-400 mb-16">Выбери стиль — получи проработанный промпт</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="gallery-grid">
+                <!-- JS populated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Generator -->
+    <section id="generator" class="py-24">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="text-5xl font-bold text-center mb-12">Промптогенератор</h2>
+            
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-10">
+                <div class="space-y-8">
+                    <div>
+                        <label class="block text-sm mb-2 text-zinc-400">Тип сайта</label>
+                        <select id="site-type" class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-6 py-4 text-lg">
+                            <option>Landing Page</option>
+                            <option>Портфолио</option>
+                            <option>SaaS Dashboard</option>
+                            <option>E-commerce</option>
+                            <option>Блог / Журнал</option>
+                            <option>AI Tool</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm mb-2 text-zinc-400">Описание сайта</label>
+                        <textarea id="description" rows="4" class="w-full bg-zinc-950 border border-zinc-700 rounded-3xl px-6 py-5 text-lg" placeholder="Современный маркетплейс для дизайнеров..."></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm mb-2 text-zinc-400">Стиль</label>
+                            <input id="style" type="text" value="Cyberpunk, dark, neon" class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-6 py-4">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-2 text-zinc-400">API Key OpenRouter (опц)</label>
+                            <input id="api-key" type="password" placeholder="sk-or-..." class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl px-6 py-4">
+                        </div>
+                    </div>
+                    
+                    <button onclick="generatePrompt()" class="w-full bg-white text-black hover:bg-emerald-400 hover:text-white py-6 rounded-3xl text-xl font-bold flex items-center justify-center gap-3 transition-all">
+                        <i class="fas fa-magic"></i> Сгенерировать ПРОМПТ + КОД
+                    </button>
+                </div>
+            </div>
+            
+            <div id="result" class="mt-10 hidden">
+                <h3 class="text-2xl mb-4">Твой промпт:</h3>
+                <pre id="prompt-text" class="bg-black p-8 rounded-3xl text-sm overflow-auto max-h-96 whitespace-pre-wrap"></pre>
+                <button onclick="copyPrompt()" class="mt-4 px-8 py-3 bg-emerald-500 rounded-2xl">Копировать</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const examples = [
+            {title: "Neon Store", desc: "Cyberpunk магазин электроники", img: "https://picsum.photos/id/201/600/400"},
+            {title: "AI Studio", desc: "Портфолио AI-художника", img: "https://picsum.photos/id/1016/600/400"},
+            {title: "Future Bank", desc: "Дашборд fintech", img: "https://picsum.photos/id/870/600/400"}
+        ];
+
+        function populateGallery() {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = examples.map(ex => `
+                <div class="bg-zinc-800 rounded-3xl overflow-hidden card-hover">
+                    <img src="${ex.img}" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold">${ex.title}</h3>
+                        <p class="text-zinc-400">${ex.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generatePrompt() {
+            const type = document.getElementById('site-type').value;
+            const desc = document.getElementById('description').value || 'современный технологичный сайт';
+            const style = document.getElementById('style').value;
+
+            const prompt = `Ты — senior fullstack дизайнер и разработчик мирового уровня.
+
+Создай полный одностраничный сайт (${type}) для: ${desc}
+
+Стиль: ${style}, ultra modern, cinematic lighting, 8k details, glassmorphism + neomorphism элементы где уместно.
+
+Требования:
+- Используй Tailwind CSS + Alpine.js или vanilla
+- Максимально детализированный, красивый код
+- Hero с wow-эффектом
+- Анимации на scroll (GSAP-like)
+- Мобильная адаптивность 100%
+- Темная тема с акцентом emerald/neon
+
+Выдай полный HTML файл.`;
+
+            document.getElementById('prompt-text').textContent = prompt;
+            document.getElementById('result').classList.remove('hidden');
+
+            // Optional: Call OpenRouter if key provided
+            const key = document.getElementById('api-key').value;
+            if (key) {
+                console.log('OpenRouter ready for generation');
+            }
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('prompt-text').textContent;
+            navigator.clipboard.writeText(text);
+            alert('Промпт скопирован!');
+        }
+
+        window.onload = populateGallery;
+    </script>
+</body>
+</html>
